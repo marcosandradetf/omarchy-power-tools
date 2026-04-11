@@ -1,42 +1,42 @@
 #!/bin/bash
 
-# Progi (T14 Gen 2 - ThinkPad)
+# Thresholds (T14 Gen 2 - ThinkPad)
 EKO_STOP=85
 EKO_START=75
 FULL_STOP=100
 FULL_START=96
 
-# Pobranie aktualnego progu
+# Get current threshold
 CURRENT_THRESHOLD=$(cat /sys/class/power_supply/BAT0/charge_stop_threshold 2>/dev/null)
 
-# Fallback jeśli puste
+# Fallback if empty
 if [ -z "$CURRENT_THRESHOLD" ]; then
     CURRENT_THRESHOLD=0
 fi
 
-# Funkcja wyświetlająca status dla Waybara (JSON)
+# Function to display status for Waybar (JSON)
 get_status() {
     if [ "$CURRENT_THRESHOLD" -eq "$EKO_STOP" ]; then
-        # Tylko ikona 85% (Eco)
-        echo '{"text": "󱊞", "tooltip": "Tryb: Ochrona Baterii (85%)\nKliknij, aby naładować do 100%", "class": "eco"}'
+        # Eco icon (85%)
+        echo '{"text": "󱊞", "tooltip": "Mode: Battery Protection (85%)\nClick to charge to 100%", "class": "eco"}'
     else
-        # Tylko ikona 100% (Full)
-        echo '{"text": "󱊣", "tooltip": "Tryb: Pełne Ładowanie (100%)\nKliknij, aby włączyć ochronę (85%)", "class": "full"}'
+        # Full icon (100%)
+        echo '{"text": "󱊣", "tooltip": "Mode: Full Charging (100%)\nClick to enable protection (85%)", "class": "full"}'
     fi
 }
 
-# Funkcja przełączająca tryb
+# Function to toggle mode
 toggle_mode() {
     if [ "$CURRENT_THRESHOLD" -eq "$EKO_STOP" ]; then
         sudo tlp setcharge $FULL_START $FULL_STOP BAT0
-        notify-send "Bateria" "Tryb: Pełne ładowanie (100%)" -i battery-full
+        notify-send "Battery" "Mode: Full Charging (100%)" -i battery-full
     else
         sudo tlp setcharge $EKO_START $EKO_STOP BAT0
-        notify-send "Bateria" "Tryb: Ochrona baterii (85%)" -i battery-good
+        notify-send "Battery" "Mode: Battery Protection (85%)" -i battery-good
     fi
 }
 
-# Obsługa argumentów
+# Handle arguments
 case "$1" in
     --toggle)
         toggle_mode

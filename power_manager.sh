@@ -38,6 +38,10 @@ AC_STATUS_PATH="/sys/class/power_supply/AC/online"
 set_battery_profile() {
     echo "Switching to BATTERY profile (Eco)..."
 
+    pkill swayidle 2>/dev/null
+    swayidle -w timeout 600 'loginctl suspend' &
+    disown
+
     echo 1 | sudo tee /sys/module/workqueue/parameters/power_efficient
     
     # 0. Set platform_profile (Master Switch) and EPP
@@ -145,6 +149,8 @@ EOF
 
 set_ac_profile() {
     echo "Switching to AC profile (Juice)..."
+
+    pkill swayidle 2>/dev/null    
     
     # 0. Set platform_profile and EPP
     echo "balanced" | sudo tee /sys/firmware/acpi/platform_profile
